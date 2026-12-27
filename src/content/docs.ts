@@ -277,23 +277,38 @@ export function RefreshButton({ onRefresh }: { onRefresh: () => void }) {
         fw === "vanilla"
           ? "SVGs from `toSvg` are hidden from screen readers unless you pass a `title`, which adds a `<title>` and `role=\"img\"`."
           : "Icons are hidden from screen readers (`aria-hidden`) unless you give them a name with `title` or `aria-label`.",
+        "Pick one of these three cases for every icon:",
+      ],
+      list: [
+        "Decorative: the icon sits next to visible text, or is only for looks. Leave it unnamed, so screen readers skip it.",
+        "Meaningful: the icon is the only content, like a status or a warning. Give it a name with `title`.",
+        "Icon-only button: people use the button to do something. Label the button, not the icon inside it.",
       ],
       code:
         fw === "vanilla"
-          ? [{ title: "Accessible icon", code: `button.innerHTML = ${js("Trash", { size: 20 })};\nbutton.setAttribute("aria-label", "Delete item");\n\n// An icon that carries meaning on its own\nstatus.innerHTML = toSvg(warning2, { size: 20, title: "Warning" });` }]
+          ? [
+              { title: "Decorative icon", code: `// Next to visible text: the icon stays unnamed\nlabel.innerHTML = \`${js("Lock", { size: 16 })} Password\`;` },
+              { title: "Icon with meaning", code: `// The icon carries the meaning, so it gets a name\nstatus.innerHTML = toSvg(warning2, { size: 20, title: "Warning" });` },
+              { title: "Icon-only button", code: `button.innerHTML = ${js("Trash", { size: 20 })};\nbutton.setAttribute("aria-label", "Delete item");` },
+            ]
           : [
+              {
+                title: "Decorative icon",
+                code:
+                  fw === "react-native"
+                    ? `<View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>\n  ${tag(fw, "Lock", { size: 16, extra: "accessible={false}" })}\n  <Text>Password</Text>\n</View>`
+                    : `${tag(fw, "Lock", { size: 16, extra: 'aria-hidden="true"' })}\n<span>Password</span>`,
+              },
+              { title: "Icon with meaning", code: tag(fw, "Warning2", { size: 20, color: "#ff383c", extra: 'title="Warning"' }) },
               {
                 title: "Icon-only button",
                 code:
                   fw === "react-native"
                     ? `<Pressable accessibilityLabel="Delete item">\n  ${tag(fw, "Trash", { size: 20 })}\n</Pressable>`
-                    : fw === "vue"
-                      ? `<button aria-label="Delete item">\n  ${tag(fw, "Trash", { size: 20 })}\n</button>`
-                      : `<button aria-label="Delete item">\n  ${tag(fw, "Trash", { size: 20 })}\n</button>`,
+                    : `<button aria-label="Delete item">\n  ${tag(fw, "Trash", { size: 20 })}\n</button>`,
               },
-              { title: "Icon with meaning", code: tag(fw, "Warning2", { size: 20, color: "#ff383c", extra: 'title="Warning"' }) },
             ],
-      tip: "Next to visible text, leave the icon unnamed: the text already says it, and screen readers won't read it twice.",
+      tip: "Next to visible text, leave the icon unnamed: the text already says it, and screen readers won't read it twice. The same examples work with plain SVG from the CDN: use `alt=\"\"` for a decorative `<img>`, `alt=\"Warning\"` for one that carries meaning, and `aria-label` on an icon-only button. Don't rely on colour alone to show meaning (add text, an icon or a label too), and keep text at 4.5:1 contrast or more (WCAG 2.2, level AA).",
     },
     {
       id: "performance",
